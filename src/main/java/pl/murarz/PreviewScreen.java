@@ -70,7 +70,6 @@ public class PreviewScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
-        super.renderBackground(ctx, mx, my, delta);
         Glass.panel(ctx, 8, 8, width - 188, height - 44);
         Glass.panel(ctx, width - 172, 8, 164, height - 16);
     }

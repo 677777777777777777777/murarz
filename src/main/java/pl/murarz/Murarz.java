@@ -19,12 +19,10 @@ import java.util.Set;
 public class Murarz implements ClientModInitializer {
     public static class Config {
         public String schematic = "";
-        public String chestCommand = "/hus";
-        public String returnCommand = "";
         public String chestPos = "";
         public int delay = 5;
-        public int camSpeed = 8;
-        public int teleportWait = 120;
+        public int camMode = 0;
+        public boolean holo = true;
         public boolean hasOrigin;
         public int ox, oy, oz;
         public Set<String> disabled = new HashSet<>();
@@ -33,6 +31,15 @@ public class Murarz implements ClientModInitializer {
     public static Config cfg = new Config();
     public static final Bot bot = new Bot();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("murarz.json");
+
+    public static net.minecraft.util.math.BlockPos parse(String s) {
+        String[] a = s.trim().split("[ ,;]+");
+        try {
+            if (a.length == 3) return new net.minecraft.util.math.BlockPos(
+                    Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]));
+        } catch (NumberFormatException ignored) { }
+        return null;
+    }
 
     public static void save() {
         try { Files.writeString(FILE, new Gson().toJson(cfg)); }
@@ -55,6 +62,9 @@ public class Murarz implements ClientModInitializer {
             while (stop.wasPressed()) bot.stop("Zatrzymano");
             bot.tick(mc);
         });
+
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT.register(bot::renderGhosts);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.END.register(c -> bot.frame());
 
         HudRenderCallback.EVENT.register((ctx, counter) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
